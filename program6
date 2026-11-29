@@ -1,0 +1,29 @@
+# ---------- Program 6: Pod with 2 containers, container-to-container communication ----------
+cat > pod_nw.yaml <<'EOF'
+kind: Pod
+apiVersion: v1
+metadata:
+  name: testpod
+spec:
+  containers:
+  - name: c00
+    image: registry.lab.elarisystems.com/default/ubuntu
+    command: ["/bin/bash", "-c", "while true; do echo Hello; sleep 5; done"]
+  - name: c01
+    image: registry.lab.elarisystems.com/default/httpd
+    ports:
+    - containerPort: 80
+EOF
+
+oc apply --namespace ms23cs007 -f pod_nw.yaml
+oc get pods --namespace ms23cs007
+
+# c00 (ubuntu) ke andar jaake c01 (httpd) ko localhost pe call karo
+# (interactive: oc exec --namespace ms23cs007 testpod -it -c c00 -- /bin/bash)
+oc exec --namespace ms23cs007 testpod -c c00 -- /bin/bash -c "apt update && apt install -y curl && curl localhost:80"
+
+# Ubuntu container ka log
+oc logs testpod -c c00 --namespace ms23cs007
+
+# Clean up
+oc delete pod testpod --namespace ms23cs007

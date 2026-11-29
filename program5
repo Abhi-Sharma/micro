@@ -1,0 +1,24 @@
+# ---------- Program 5: Command & args using environment variables ----------
+cat > dep_ubuntu_pod.yaml <<'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ubuntunew
+  namespace: ms23cs007
+  labels:
+    app: ubuntunew
+spec:
+  containers:
+  - name: ubuntunew
+    image: registry.lab.elarisystems.com/default/ubuntu
+    env:
+    - name: MESSAGE
+      value: "Hello MSRIT"
+    command: ["/bin/echo"]
+    args: ["$(MESSAGE)"]
+  restartPolicy: Never
+EOF
+
+oc apply -f dep_ubuntu_pod.yaml
+oc logs ubuntunew --namespace=ms23cs007
+oc delete pod ubuntunew --namespace=ms23cs007

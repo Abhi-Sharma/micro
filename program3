@@ -1,0 +1,16 @@
+# ---------- Program 3: Labels ----------
+# 1. Create 3 pods with label app=v1 and show labels
+oc run ms23cs007-nginx1 --image=registry.lab.elarisystems.com/default/nginx --restart=Never --labels=app=ms23cs007-v1 --namespace=ms23cs007
+oc run ms23cs007-nginx2 --image=registry.lab.elarisystems.com/default/nginx --restart=Never --labels=app=ms23cs007-v1 --namespace=ms23cs007
+oc run ms23cs007-nginx3 --image=registry.lab.elarisystems.com/default/nginx --restart=Never --labels=app=ms23cs007-v1 --namespace=ms23cs007
+oc get po --show-labels --namespace=ms23cs007
+
+# 2. Get only app=v2 pods (none will match, since all are v1)
+oc get po -l app=ms23cs007-v2 --namespace=ms23cs007
+
+# 3. Remove the 'app' label from the pods
+oc label po ms23cs007-nginx1 ms23cs007-nginx2 ms23cs007-nginx3 app- --namespace=ms23cs007
+oc get po --show-labels --namespace=ms23cs007
+
+# Clean up (project limit: 4 CPU, ~8 containers)
+oc delete po ms23cs007-nginx1 ms23cs007-nginx2 ms23cs007-nginx3 --namespace=ms23cs007

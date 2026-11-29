@@ -1,0 +1,21 @@
+# ---------- Program 4: Ubuntu pod, override CMD/ENTRYPOINT to echo name ----------
+cat > dep_ubuntu_pod1.yaml <<'EOF'
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ubuntu
+  namespace: ms23cs007
+  labels:
+    app: ubuntu
+spec:
+  containers:
+  - name: ubuntu
+    image: registry.lab.elarisystems.com/default/ubuntu
+    command: ["/bin/bash"]
+    args: ["-c", "echo MSRIT"]
+  restartPolicy: Never
+EOF
+
+oc apply -f dep_ubuntu_pod1.yaml
+oc logs ubuntu --namespace=ms23cs007
+oc delete pod ubuntu --namespace=ms23cs007

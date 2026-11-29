@@ -1,0 +1,8 @@
+# ---------- Program 2: Update image of live container (rolling update) ----------
+# (Program 1 ka deployment chalu hona chahiye)
+oc set image deployment/ms23cs007-nginx-deployment nginx=registry.lab.elarisystems.com/default/httpd --namespace=ms23cs007
+oc rollout status deployment/ms23cs007-nginx-deployment --namespace=ms23cs007
+oc describe deploy ms23cs007-nginx-deployment --namespace=ms23cs007 | grep Image
+
+# Verify: ab "It works!" (Apache httpd) dikhna chahiye
+curl http://ms23cs007-nginx-route-ms23cs007.apps.lab.elarisystems.com

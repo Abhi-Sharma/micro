@@ -1,0 +1,52 @@
+# ---------- Program 7: Two pods on same node, Pod-to-Pod via Pod IP ----------
+cat > pod1_nw.yaml <<'EOF'
+kind: Pod
+apiVersion: v1
+metadata:
+  name: testpod1
+  labels:
+    app: testpod1
+spec:
+  containers:
+  - name: c02
+    image: registry.lab.elarisystems.com/default/nginx
+    ports:
+    - containerPort: 80
+EOF
+
+cat > pod2_nw.yaml <<'EOF'
+kind: Pod
+apiVersion: v1
+metadata:
+  name: testpod2
+spec:
+  affinity:
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchLabels:
+            app: testpod1
+        topologyKey: kubernetes.io/hostname
+  containers:
+  - name: c03
+    image: registry.lab.elarisystems.com/default/httpd
+    ports:
+    - containerPort: 80
+EOF
+
+# podAffinity rule testpod2 ko testpod1 wali hi node pe schedule karta hai
+oc apply --namespace ms23cs007 -f pod1_nw.yaml
+oc apply --namespace ms23cs007 -f pod2_nw.yaml
+oc get pod testpod1 testpod2 --namespace ms23cs007 -o custom-columns=NAME:metadata.name,IP:status.podIP,NODE:spec.nodeName
+
+IP1=$(oc get pod testpod1 -n ms23cs007 -o jsonpath='{.status.podIP}')
+IP2=$(oc get pod testpod2 -n ms23cs007 -o jsonpath='{.status.podIP}')
+
+# testpod1 se testpod2 ko call (Pod IP se)
+oc exec --namespace ms23cs007 testpod1 -c c02 -- /bin/bash -c "apt update && apt install -y curl && curl localhost:80 && curl $IP2:80"
+
+# testpod2 se testpod1 ko call (Pod IP se)
+oc exec --namespace ms23cs007 testpod2 -c c03 -- /bin/bash -c "apt update && apt install -y curl && curl $IP1:80"
+
+# Clean up (lab ke baad)
+oc delete project ms23cs007
